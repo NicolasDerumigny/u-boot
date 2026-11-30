@@ -22,6 +22,10 @@
 	bootph-all;
 };
 
+&mu {
+	status = "disabled";
+};
+
 &per_bridge4 {
 	bootph-pre-ram;
 };

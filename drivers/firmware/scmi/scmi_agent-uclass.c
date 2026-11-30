@@ -106,7 +106,7 @@ struct udevice *scmi_get_protocol(struct udevice *dev,
 		proto = priv->voltagedom_dev;
 		break;
 #endif
-#if IS_ENABLED(CONFIG_PINCTRL_IMX_SCMI)
+#if IS_ENABLED(CONFIG_PINCTRL_SCMI) || IS_ENABLED(CONFIG_PINCTRL_IMX_SCMI)
 	case SCMI_PROTOCOL_ID_PINCTRL:
 		proto = priv->pinctrl_dev;
 		break;
@@ -114,6 +114,11 @@ struct udevice *scmi_get_protocol(struct udevice *dev,
 #if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_80)
 	case SCMI_PROTOCOL_ID_VENDOR_80:
 		proto = priv->vendor_dev_80;
+		break;
+#endif
+#if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_81)
+	case SCMI_PROTOCOL_ID_VENDOR_81:
+		proto = priv->vendor_dev_81;
 		break;
 #endif
 #if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_82)
@@ -179,7 +184,7 @@ static int scmi_add_protocol(struct udevice *dev,
 		priv->voltagedom_dev = proto;
 		break;
 #endif
-#if IS_ENABLED(CONFIG_PINCTRL_IMX_SCMI)
+#if IS_ENABLED(CONFIG_PINCTRL_SCMI) || IS_ENABLED(CONFIG_PINCTRL_IMX_SCMI)
 	case SCMI_PROTOCOL_ID_PINCTRL:
 		priv->pinctrl_dev = proto;
 		break;
@@ -187,6 +192,11 @@ static int scmi_add_protocol(struct udevice *dev,
 #if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_80)
 	case SCMI_PROTOCOL_ID_VENDOR_80:
 		priv->vendor_dev_80 = proto;
+		break;
+#endif
+#if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_81)
+	case SCMI_PROTOCOL_ID_VENDOR_81:
+		priv->vendor_dev_81 = proto;
 		break;
 #endif
 #if IS_ENABLED(CONFIG_SCMI_ID_VENDOR_82)

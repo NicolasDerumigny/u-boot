@@ -463,7 +463,7 @@ static void riscv_parse_isa_string(const char *isa)
 		switch (*ext) {
 		case 'x':
 		case 'X':
-			log_warning("Vendor extensions are ignored in riscv,isa. Use riscv,isa-extensions instead.");
+			log_warning("Vendor extensions are ignored in riscv,isa. Use riscv,isa-extensions instead.\n");
 			/*
 			 * To skip an extension, we find its end.
 			 * As multi-letter extensions must be split from other multi-letter
@@ -637,6 +637,9 @@ int riscv_cpu_setup(void)
 	int ret = -ENODEV, ext_count, i;
 	const char *isa, **exts;
 	struct udevice *dev;
+
+	if (!CONFIG_IS_ENABLED(CPU))
+		return 0;
 
 	uclass_find_first_device(UCLASS_CPU, &dev);
 	if (!dev) {

@@ -276,6 +276,14 @@ config DEBUG_UART_ATMEL
 	  will need to provide parameters to make this work. The driver will
 	  be available until the real driver-model serial is running.
 
+config DEBUG_UART_ESP32
+	bool "Espressif ESP32 UART"
+	depends on ESP32_SERIAL
+	help
+	  Select this to enable a debug UART using the ESP32 UART driver. You
+	  will need to provide parameters to make this work. The driver will
+	  be available until the real driver-model serial is running.
+
 config DEBUG_UART_BCM6345
 	bool "BCM6345 UART"
 	depends on BCM6345_SERIAL
@@ -398,7 +406,7 @@ config DEBUG_UART_PL010
 
 config DEBUG_UART_PL011
 	bool "pl011"
-	depends on PL01X_SERIAL || PL011_SERIAL
+	depends on PL01X_SERIAL
 	help
 	  Select this to enable a debug UART using the pl01x driver with the
 	  PL011 UART type. You will need to provide parameters to make this
@@ -506,6 +514,14 @@ config DEBUG_UART_XTENSA_SEMIHOSTING
 	depends on XTENSA_SEMIHOSTING_SERIAL
 	help
 	  Select this to enable the debug UART using the Xtensa semihosting driver.
+	  This provides basic serial output from the console without needing to
+	  start up driver model. The driver will be available until the real
+	  driver model serial is running.
+
+config DEBUG_UART_GOLDFISH
+	bool "Goldfish TTY"
+	help
+	  Select this to enable the debug UART using the Goldfish TTY driver.
 	  This provides basic serial output from the console without needing to
 	  start up driver model. The driver will be available until the real
 	  driver model serial is running.
@@ -751,11 +767,11 @@ config MVEBU_A3700_UART
 config MCFUART
 	bool "Freescale ColdFire UART support"
 	depends on M68K
-        help
-          Choose this option to add support for UART driver on the ColdFire
-          SoC's family. The serial communication channel provides a full-duplex
-          asynchronous/synchronous receiver and transmitter deriving an
-          operating frequency from the internal bus clock or an external clock.
+	help
+	  Choose this option to add support for UART driver on the ColdFire
+	  SoC's family. The serial communication channel provides a full-duplex
+	  asynchronous/synchronous receiver and transmitter deriving an
+	  operating frequency from the internal bus clock or an external clock.
 
 config MXC_UART
 	bool "IMX serial port support"
@@ -861,12 +877,6 @@ config INTEL_MID_SERIAL
 	help
 	  Select this to enable a UART for Intel MID platforms.
 	  This uses the ns16550 driver as a library.
-
-config PL011_SERIAL
-	bool "ARM PL011 driver"
-	depends on !DM_SERIAL
-	help
-	  Select this to enable a UART for platforms using PL011.
 
 config PL01X_SERIAL
 	bool "ARM PL010 and PL011 driver"
@@ -1022,12 +1032,12 @@ config OCTEON_SERIAL_BOOTCMD
 	bool "MIPS Octeon PCI remote bootcmd input"
 	depends on ARCH_OCTEON
 	depends on DM_SERIAL
-	select SYS_IS_IN_ENV
+	select SYS_CONSOLE_IS_IN_ENV
 	select CONSOLE_MUX
 	help
-	 This driver supports remote input over the PCIe bus from a host
-	 to U-Boot for entering commands.  It is utilized by the host
-	 commands 'oct-remote-load' and 'oct-remote-bootcmd'.
+	  This driver supports remote input over the PCIe bus from a host
+	  to U-Boot for entering commands.  It is utilized by the host
+	  commands 'oct-remote-load' and 'oct-remote-bootcmd'.
 
 config OCTEON_SERIAL_PCIE_CONSOLE
 	bool "MIPS Octeon PCIe remote console"
@@ -1066,6 +1076,13 @@ config HTIF_CONSOLE
 	  Select this to enable host transfer interface (HTIF) based serial
 	  console. The HTIF device is quite common in RISC-V emulators and
 	  RISC-V ISS so this driver allows using U-Boot on such platforms.
+
+config ESP32_SERIAL
+	bool "Espressif ESP32 UART support"
+	depends on DM_SERIAL
+	help
+	  Select this to enable UART support for Espressif ESP32 family
+	  devices using the U-Boot driver model.
 
 config SIFIVE_SERIAL
 	bool "SiFive UART support"
@@ -1192,5 +1209,13 @@ config SYS_SDMR
 	hex "SDMR Value"
 	depends on MPC8XX_CONS
 	default 0x0
+
+config SERIAL_GOLDFISH
+	bool "Goldfish TTY support"
+	depends on DM_SERIAL
+	help
+	  Select this to enable support for the Goldfish TTY serial port.
+	  This virtual device is commonly used by QEMU virtual machines
+	  (e.g. m68k virt) for console output.
 
 endif

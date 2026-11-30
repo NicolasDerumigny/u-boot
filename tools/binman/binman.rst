@@ -1369,10 +1369,8 @@ the following is produced::
 Entry Documentation
 ===================
 
-For details on the various entry types supported by binman and how to use them,
-see entries.rst which is generated from the source code using:
-
-    binman entry-docs >tools/binman/entries.rst
+For details on the various entry types supported by binman and how to use
+them, see entries.rst (auto-generated from the source code).
 
 .. toctree::
    :maxdepth: 2
@@ -1638,10 +1636,8 @@ To select a custom directory, use the ``--tooldir`` option.
 Bintool Documentation
 =====================
 
-To provide details on the various bintools supported by binman, bintools.rst is
-generated from the source code using:
-
-    binman bintool-docs >tools/binman/bintools.rst
+To provide details on the various bintools supported by binman, bintools.rst
+is auto-generated from the source code.
 
 .. toctree::
    :maxdepth: 2
@@ -2164,6 +2160,11 @@ BINMAN_DEBUG
 BINMAN_INDIRS
     Sets the search path for input files used by binman by adding one or more
     `-I` arguments. See :ref:`External blobs`.
+
+KEYDIR
+    Sets the key directory passed to FIT entries by adding a
+    `-a keydir=$(KEYDIR)` argument. FIT entries use this directory for
+    mkimage's `-k` argument when `fit,sign` or `fit,encrypt` is enabled.
 
 BINMAN_TOOLPATHS
     Sets the search path for external tool used by binman by adding one or more

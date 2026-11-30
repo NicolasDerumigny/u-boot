@@ -7,7 +7,6 @@
 
 #include <clk.h>
 #include <dm.h>
-#include <ufs.h>
 #include <asm/io.h>
 #include <dm/device_compat.h>
 #include <linux/iopoll.h>
@@ -73,7 +72,7 @@ static int ufs_renesas_pre_init(struct ufs_hba *hba)
 	if (ret)
 		return ret;
 
-	writew(0x0000, priv->phy_base + 0x20000);
+	clrbits_le16(priv->phy_base + 0x20000, BIT(0));
 
 	ufshcd_writel(hba, BIT(0), REG_CONTROLLER_ENABLE);
 
@@ -89,18 +88,21 @@ static int ufs_renesas_pre_init(struct ufs_hba *hba)
 	if (ret)
 		return ret;
 
+	ufshcd_rmwl(hba, 0xe000, 0, 0xc0);
+	ufshcd_rmwl(hba, 0x5000, 0x5000, 0xc0);
+
 	/* Skip IE because we cannot handle interrupts here */
 	ufs_dme_command(hba, 0x00000002, 0x81010000, 0x00000000, 0x00000005);
 	ufs_dme_command(hba, 0x00000002, 0x81150000, 0x00000000, 0x00000001);
 	ufs_dme_command(hba, 0x00000002, 0x81180000, 0x00000000, 0x00000001);
-	ufs_dme_command(hba, 0x00000002, 0x80090000, 0x00000000, 0x00000000);
-	ufs_dme_command(hba, 0x00000002, 0x800a0000, 0x00000000, 0x000000c8);
-	ufs_dme_command(hba, 0x00000002, 0x80090001, 0x00000000, 0x00000000);
-	ufs_dme_command(hba, 0x00000002, 0x800a0001, 0x00000000, 0x000000c8);
-	ufs_dme_command(hba, 0x00000002, 0x800a0004, 0x00000000, 0x00000000);
-	ufs_dme_command(hba, 0x00000002, 0x800b0004, 0x00000000, 0x00000064);
-	ufs_dme_command(hba, 0x00000002, 0x800a0005, 0x00000000, 0x00000000);
-	ufs_dme_command(hba, 0x00000002, 0x800b0005, 0x00000000, 0x00000064);
+	ufs_dme_command(hba, 0x00000002, 0x80090000, 0x00000000, 0x0000000c);
+	ufs_dme_command(hba, 0x00000002, 0x800a0000, 0x00000000, 0x00000080);
+	ufs_dme_command(hba, 0x00000002, 0x80090001, 0x00000000, 0x0000000c);
+	ufs_dme_command(hba, 0x00000002, 0x800a0001, 0x00000000, 0x00000080);
+	ufs_dme_command(hba, 0x00000002, 0x800a0004, 0x00000000, 0x00000003);
+	ufs_dme_command(hba, 0x00000002, 0x800b0004, 0x00000000, 0x000000ea);
+	ufs_dme_command(hba, 0x00000002, 0x800a0005, 0x00000000, 0x00000003);
+	ufs_dme_command(hba, 0x00000002, 0x800b0005, 0x00000000, 0x000000ea);
 	ufs_dme_command(hba, 0x00000002, 0xd0850000, 0x00000000, 0x00000001);
 
 	writew(0x0001, priv->phy_base + 0x20000);
@@ -134,6 +136,10 @@ static int ufs_renesas_pre_init(struct ufs_hba *hba)
 	if (ret)
 		return ret;
 
+	clrbits_le16(priv->phy_base + 0x20000, BIT(0));
+
+	ufs_dme_command(hba, 0x00000002, 0xd0890000, 0x00000000, 0x00000001);
+
 	priv->initialized = true;
 
 	return 0;
@@ -141,8 +147,7 @@ static int ufs_renesas_pre_init(struct ufs_hba *hba)
 
 static int ufs_renesas_init(struct ufs_hba *hba)
 {
-	hba->quirks |= UFSHCD_QUIRK_BROKEN_64BIT_ADDRESS | UFSHCD_QUIRK_HIBERN_FASTAUTO |
-		       UFSHCD_QUIRK_BROKEN_LCC;
+	hba->quirks |= UFSHCD_QUIRK_HIBERN_FASTAUTO | UFSHCD_QUIRK_BROKEN_LCC;
 
 	return 0;
 }
@@ -181,12 +186,12 @@ static int ufs_renesas_get_max_pwr_mode(struct ufs_hba *hba,
 {
 	max_pwr_info->info.gear_rx = UFS_HS_G5;
 	max_pwr_info->info.gear_tx = UFS_HS_G5;
-	max_pwr_info->info.pwr_tx = FASTAUTO_MODE;
-	max_pwr_info->info.pwr_rx = FASTAUTO_MODE;
-	max_pwr_info->info.hs_rate = PA_HS_MODE_A;
+	max_pwr_info->info.pwr_tx = FAST_MODE;
+	max_pwr_info->info.pwr_rx = FAST_MODE;
+	max_pwr_info->info.hs_rate = PA_HS_MODE_B;
 
-	max_pwr_info->info.lane_rx = 1;
-	max_pwr_info->info.lane_tx = 1;
+	max_pwr_info->info.lane_rx = 2;
+	max_pwr_info->info.lane_tx = 2;
 
 	dev_info(hba->dev, "Max HS Gear: %d\n", max_pwr_info->info.gear_rx);
 

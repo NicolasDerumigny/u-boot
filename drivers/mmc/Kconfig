@@ -91,6 +91,7 @@ config MMC_SPI_CRC_ON
 	bool "Support CRC for SPI-based MMC controller"
 	depends on MMC_SPI
 	default y
+	select CRC16
 	help
 	  This enables CRC for SPI-based MMC controllers.
 
@@ -331,7 +332,7 @@ config MMC_MESON_GX
 	bool "Meson GX EMMC controller support"
 	depends on ARCH_MESON
 	help
-	 Support for EMMC host controller on Meson GX ARM SoCs platform (S905)
+	  Support for EMMC host controller on Meson GX ARM SoCs platform (S905)
 
 config MMC_OWL
 	bool "Actions OWL Multimedia Card Interface support"
@@ -414,7 +415,7 @@ config MMC_OMAP36XX_PINS
 
 config HSMMC2_8BIT
 	bool "Enable 8-bit interface for eMMC (interface #2)"
-	depends on MMC_OMAP_HS && (OMAP54XX || DRA7XX || AM33XX || \
+	depends on MMC_OMAP_HS && (OMAP44XX || OMAP54XX || DRA7XX || AM33XX || \
 		AM43XX || ARCH_KEYSTONE)
 
 config SH_MMCIF
@@ -575,7 +576,7 @@ config MMC_SDHCI_ATMEL
 	  specification.
 
 config MMC_SDHCI_BCM2835
-	tristate "SDHCI support for the BCM2835 SD/MMC Controller"
+	bool "SDHCI support for the BCM2835 SD/MMC Controller"
 	depends on ARCH_BCM283X
 	depends on MMC_SDHCI
 	select MMC_SDHCI_IO_ACCESSORS
@@ -588,7 +589,7 @@ config MMC_SDHCI_BCM2835
 	  If unsure, say N.
 
 config MMC_SDHCI_BCMSTB
-	tristate "SDHCI support for the BCMSTB SD/MMC Controller"
+	bool "SDHCI support for the BCMSTB SD/MMC Controller"
 	depends on MMC_SDHCI && (ARCH_BCMSTB || ARCH_BCM283X)
 	help
 	  This selects the Broadcom set-top box SD/MMC controller.
@@ -626,8 +627,9 @@ config MMC_SDHCI_AM654
 	depends on ARCH_K3
 	depends on MMC_SDHCI
 	depends on OF_CONTROL
-	depends on REGMAP
 	select MMC_SDHCI_IO_ACCESSORS
+	select REGMAP
+	select SPL_REGMAP if SPL_MMC
 	help
 	  Support for Secure Digital Host Controller Interface (SDHCI)
 	  controllers present on TI's AM654 SOCs.
@@ -657,8 +659,8 @@ config MMC_SDHCI_MSM
 	depends on MMC_SDHCI && ARCH_SNAPDRAGON
 	help
 	  Enables support for SDHCI 2.0 controller present on some Qualcomm
-          Snapdragon devices. This device is compatible with eMMC v4.5 and
-          SD 3.0 specifications. Both SD and eMMC devices are supported.
+	  Snapdragon devices. This device is compatible with eMMC v4.5 and
+	  SD 3.0 specifications. Both SD and eMMC devices are supported.
 	  Card-detect gpios are not supported.
 
 config MMC_SDHCI_MV
@@ -850,12 +852,13 @@ config FTSDC010_SDIO
 	bool "Support ftsdc010 sdio"
 	depends on FTSDC010
 	help
-		This can enable ftsdc010 sdio function.
+	  This can enable ftsdc010 sdio function.
 
 config MMC_MTK
 	bool "MediaTek SD/MMC Card Interface support"
 	depends on ARCH_MEDIATEK || ARCH_MTMIPS || ARCH_AIROHA
 	depends on OF_CONTROL
+	imply LMB_LIMIT_DMA_BELOW_RAM_TOP
 	help
 	  This selects the MediaTek(R) Secure digital and Multimedia card Interface.
 	  If you have a machine with a integrated SD/MMC card reader, say Y here.
@@ -922,7 +925,7 @@ config ESDHCI_QUIRK_BROKEN_TIMEOUT_VALUE
 
 config FSL_ESDHC_IMX
 	bool "Freescale/NXP i.MX eSDHC controller support"
-	depends on MACH_IMX
+	depends on MACH_IMX || M68K
 	help
 	  This selects support for the i.MX eSDHC (Enhanced Secure Digital Host
 	  Controller) found on numerous Freescale/NXP SoCs.
